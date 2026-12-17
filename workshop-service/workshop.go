@@ -2,7 +2,10 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
+	"os"
+	"strconv"
 )
 
 type Workshop struct {
@@ -10,13 +13,28 @@ type Workshop struct {
 	Date         string   `json:"date"`
 	Presentator  string   `json:"presentator"`
 	Participants []string `json:"participants"`
+	SweaterScore int      `json:"sweaterScore"`
 }
 
 var workshop = Workshop{
 	Name:         "ALM Workshop",
 	Date:         "17/12/2026",
 	Presentator:  "AE Consultants",
-	Participants: []string{"John Doe", "Mary Little Lamb", "Chuck Norris"},
+	Participants: []string{"John Doe", "Mary Little Lamb", "Chuck Norris", "Matthias"},
+}
+
+func configureWorkshop() error {
+	value := os.Getenv("SWEATER_SCORE")
+	score, err := strconv.Atoi(value)
+	if err != nil {
+		return fmt.Errorf("SWEATER_SCORE must be an integer: %q", value)
+	}
+	if score < 1 || score > 10 {
+		return fmt.Errorf("SWEATER_SCORE must be between 1 and 10: %d", score)
+	}
+
+	workshop.SweaterScore = score
+	return nil
 }
 
 func getWorkshopHandler(w http.ResponseWriter, r *http.Request) {
@@ -35,6 +53,12 @@ func postWorkshopHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		w.WriteHeader(http.StatusBadRequest)
 		w.Write([]byte("Invalid JSON data"))
+		return
+	}
+
+	if newWorkshop.SweaterScore < 1 || newWorkshop.SweaterScore > 10 {
+		w.WriteHeader(http.StatusBadRequest)
+		w.Write([]byte("SweaterScore must be between 1 and 10"))
 		return
 	}
 

@@ -19,6 +19,11 @@ func defaultHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func main() {
+	if err := configureWorkshop(); err != nil {
+		slog.Error("Invalid configuration", "error", err)
+		return
+	}
+
 	http.HandleFunc("/", defaultHandler)
 	// Default endpoint that we can use for Kubernetes health checks
 	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
