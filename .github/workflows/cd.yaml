@@ -35,4 +35,4 @@ jobs:
 
       - name: Apply Openshift YAML
         # ADD YOUR COMMANDS HERE
-        run: oc apply -f infra/openshift.yaml
+        run: oc apply -f infra/openshift.yaml -f infra/openshift-tst.yaml
